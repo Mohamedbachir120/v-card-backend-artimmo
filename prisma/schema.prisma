@@ -1,0 +1,62 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  cards Card[]
+
+  @@map("users")
+}
+
+model Card {
+  id          Int      @id @default(autoincrement())
+  uuid        String   @unique @default(uuid())
+  name        String
+  role        String?
+  company     String?
+  website     String?
+  email       String?
+  phone       String?
+  location    String?
+  accent      String   @default("#6366f1")
+  accentLight String   @default("#e0e7ff") @map("accent_light")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  userId Int  @map("user_id")
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  views CardView[]
+
+  @@index([userId])
+  @@index([uuid])
+  @@map("cards")
+}
+
+model CardView {
+  id        Int      @id @default(autoincrement())
+  ip        String?
+  userAgent String?  @map("user_agent")
+  viewedAt  DateTime @default(now()) @map("viewed_at")
+
+  cardId Int  @map("card_id")
+  card   Card @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@index([cardId])
+  @@index([viewedAt])
+  @@map("card_views")
+}
